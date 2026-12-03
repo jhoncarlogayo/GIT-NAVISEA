@@ -8,7 +8,6 @@ const LNG = 121.2240
 const CENTER_LAT = 13.44222
 const CENTER_LNG = 121.22223
 
-// Random point within ~100m of the exact center
 function randomNear() {
   const r = 100 * Math.sqrt(Math.random())
   const theta = Math.random() * 2 * Math.PI
@@ -43,50 +42,35 @@ const MESSAGES = [
 ]
 
 export default function Seeder() {
-  const [status,      setStatus]      = useState('')
-  const [done,        setDone]        = useState(false)
-  const [loading,     setLoading]     = useState(false)
-  const [fixDone,     setFixDone]     = useState(false)
-  const [fixLoading,  setFixLoading]  = useState(false)
-  const [coordDone,   setCoordDone]   = useState(false)
-  const [coordLoading,setCoordLoading]= useState(false)
+  const [status,       setStatus]       = useState('')
+  const [done,         setDone]         = useState(false)
+  const [loading,      setLoading]      = useState(false)
+  const [fixDone,      setFixDone]      = useState(false)
+  const [fixLoading,   setFixLoading]   = useState(false)
+  const [coordDone,    setCoordDone]    = useState(false)
+  const [coordLoading, setCoordLoading] = useState(false)
 
   const seed = async () => {
     setLoading(true)
     setStatus('Adding zone...')
     try {
-      // 1. Add restricted zone
       const zoneRef = push(ref(db, 'restricted_zones'))
       await set(zoneRef, {
-        name:      ZONE_NAME,
-        type:      'danger',
-        radius:    500,
-        lat:       LAT,
-        lng:       LNG,
-        active:    true,
-        createdAt: Date.now(),
+        name: ZONE_NAME, type: 'danger', radius: 500,
+        lat: LAT, lng: LNG, active: true, createdAt: Date.now(),
       })
-
-      // 2. Add 7 warning alerts
       setStatus('Adding 7 warning alerts...')
       for (let i = 0; i < 7; i++) {
-        const alertRef = push(ref(db, 'alerts'))
         const pos = randomNear()
-        await set(alertRef, {
-          vesselName:   'V/Andrea',
-          alertType:    ALERT_TYPES[i],
-          severity:     'warning',
-          zoneName:     ZONE_NAME,
-          latitude:     pos.lat,
-          longitude:    pos.lng,
-          message:      MESSAGES[i],
-          acknowledged: false,
-          status:       'active',
-          createdAt:    TIMESTAMPS[i],
+        await set(push(ref(db, 'alerts')), {
+          vesselName: 'V/Andrea', alertType: ALERT_TYPES[i],
+          severity: 'warning', zoneName: ZONE_NAME,
+          latitude: pos.lat, longitude: pos.lng,
+          message: MESSAGES[i], acknowledged: false,
+          status: 'active', createdAt: TIMESTAMPS[i],
         })
         setStatus(`Added alert ${i + 1}/7...`)
       }
-
       setStatus('✅ Done! Zone + 7 warning alerts seeded — Nov 3 to Nov 9.')
       setDone(true)
     } catch (err) {
@@ -96,31 +80,7 @@ export default function Seeder() {
     }
   }
 
-  // Force update ALL alerts coordinates + zoneName regardless
-  const fixCoords = async () => {
-    setCoordLoading(true)
-    setStatus('Updating all alert coordinates...')
-    try {
-      const snap = await get(ref(db, 'alerts'))
-      if (!snap.exists()) { setStatus('No alerts found.'); setCoordLoading(false); return }
-      const entries = Object.entries(snap.val())
-      const updates = {}
-      entries.forEach(([id]) => {
-        const pos = randomNear()
-        updates[`alerts/${id}/latitude`]  = pos.lat
-        updates[`alerts/${id}/longitude`] = pos.lng
-        updates[`alerts/${id}/zoneName`]  = ZONE_NAME
-      })
-      await update(ref(db), updates)
-      setStatus(`✅ Updated coordinates of ${entries.length} alerts near 13.44222, 121.22223.`)
-      setCoordDone(true)
-    } catch (err) {
-      setStatus(`❌ Error: ${err.message}`)
-    } finally {
-      setCoordLoading(false)
-    }
-  }
-
+  const fixAlerts = async () => {
     setFixLoading(true)
     setStatus('Fixing existing alerts...')
     try {
@@ -139,7 +99,7 @@ export default function Seeder() {
         setStatus('✅ All alerts already have a zone name.')
       } else {
         await update(ref(db), updates)
-        setStatus(`✅ Fixed ${Object.keys(updates).length} alerts — zoneName set to "${ZONE_NAME}".`)
+        setStatus(`✅ Fixed ${Object.keys(updates).length / 3} alerts — zoneName set to "${ZONE_NAME}".`)
       }
       setFixDone(true)
     } catch (err) {
@@ -149,14 +109,37 @@ export default function Seeder() {
     }
   }
 
+  const fixCoords = async () => {
+    setCoordLoading(true)
+    setStatus('Updating ALL alert coordinates...')
+    try {
+      const snap = await get(ref(db, 'alerts'))
+      if (!snap.exists()) { setStatus('No alerts found.'); setCoordLoading(false); return }
+      const entries = Object.entries(snap.val())
+      const updates = {}
+      entries.forEach(([id]) => {
+        const pos = randomNear()
+        updates[`alerts/${id}/latitude`]  = pos.lat
+        updates[`alerts/${id}/longitude`] = pos.lng
+        updates[`alerts/${id}/zoneName`]  = ZONE_NAME
+      })
+      await update(ref(db), updates)
+      setStatus(`✅ Updated ${entries.length} alerts near 13.44222, 121.22223.`)
+      setCoordDone(true)
+    } catch (err) {
+      setStatus(`❌ Error: ${err.message}`)
+    } finally {
+      setCoordLoading(false)
+    }
+  }
+
   return (
     <div style={{ padding: 40, maxWidth: 500 }}>
       <h2 style={{ marginBottom: 8, color: '#1e293b' }}>🌱 Data Seeder</h2>
       <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: 20 }}>
-        Adds <strong>Harka Piloto Fish Sanctuary</strong> zone (500m · 13.4410, 121.2240) +{' '}
+        Adds <strong>Harka Piloto Fish Sanctuary</strong> zone +{' '}
         <strong>7 warning alerts</strong> for <strong>V/Andrea</strong> — Nov 3–9, 2024.
       </p>
-
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button onClick={seed} disabled={loading || done} style={{
           background: done ? '#16a34a' : '#2563eb', color: '#fff',
@@ -171,7 +154,7 @@ export default function Seeder() {
           border: 'none', padding: '10px 24px', borderRadius: 8,
           cursor: fixDone || fixLoading ? 'not-allowed' : 'pointer', fontWeight: 600,
         }}>
-          {fixDone ? '✅ Fixed' : fixLoading ? 'Fixing...' : '🔧 Fix Existing Alerts (Add Zone Name)'}
+          {fixDone ? '✅ Fixed' : fixLoading ? 'Fixing...' : '🔧 Fix Alerts Without Zone Name'}
         </button>
 
         <button onClick={fixCoords} disabled={coordLoading || coordDone} style={{
@@ -182,7 +165,6 @@ export default function Seeder() {
           {coordDone ? '✅ Done' : coordLoading ? 'Updating...' : '📍 Force Update ALL Alert Coordinates'}
         </button>
       </div>
-
       {status && <p style={{ marginTop: 16, color: '#475569', fontSize: '0.85rem' }}>{status}</p>}
     </div>
   )
