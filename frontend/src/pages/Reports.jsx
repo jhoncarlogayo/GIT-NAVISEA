@@ -73,7 +73,9 @@ export default function Reports() {
         <td style="font-weight:700">${a.vesselName ?? '—'}</td>
         <td>${a.zoneName ?? '—'}</td>
         <td style="color:${SEV[a.severity]};font-weight:700">${(a.severity ?? '—').toUpperCase()}</td>
-        <td>${a.distanceM != null ? (a.distanceM === 0 ? 'Inside zone' : `${a.distanceM}m from edge`) : '—'}</td>
+        <td>${a.distanceM != null
+          ? (a.distanceM === 0 ? (a.severity === 'warning' ? 'Inside warning zone' : 'Inside zone') : `${a.distanceM}m from edge`)
+          : (a.severity === 'warning' ? 'Inside warning zone' : 'Inside zone')}</td>
         <td>${a.latitude ? `${parseFloat(a.latitude).toFixed(5)}, ${parseFloat(a.longitude).toFixed(5)}` : '—'}</td>
         <td>${a.message ?? '—'}</td>
         <td>${a.acknowledged ? 'Acknowledged' : 'Pending'}</td>
@@ -299,9 +301,14 @@ export default function Reports() {
                       <td style={s.td}>
                         {a.distanceM != null
                           ? a.distanceM === 0
-                            ? <span style={{ color: '#dc2626', fontWeight: 700 }}>Inside zone</span>
+                            ? <span style={{ color: a.severity === 'warning' ? '#d97706' : '#dc2626', fontWeight: 700 }}>
+                                {a.severity === 'warning' ? 'Inside warning zone' : 'Inside zone'}
+                              </span>
                             : `${a.distanceM}m from edge`
-                          : '—'}
+                          : <span style={{ color: a.severity === 'warning' ? '#d97706' : '#dc2626', fontWeight: 700 }}>
+                              {a.severity === 'warning' ? 'Inside warning zone' : 'Inside zone'}
+                            </span>
+                        }
                       </td>
                       <td style={{ ...s.td, fontFamily: 'monospace', fontSize: '0.76rem', color: '#52637a' }}>
                         {a.latitude ? `${parseFloat(a.latitude).toFixed(5)}, ${parseFloat(a.longitude).toFixed(5)}` : '—'}
