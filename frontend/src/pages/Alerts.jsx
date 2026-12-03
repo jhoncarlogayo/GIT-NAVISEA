@@ -134,10 +134,12 @@ function AlertCard({ a, user, role, users, isAdmin, assigning, setAssigning, nav
     await acknowledgeAlert(a.id, user?.email)
   }
 
-  // Staff/patrol can only acknowledge their own assignments
-  const canAcknowledge = isAdmin
-    ? a.status === 'assigned' || a.status === 'active'
-    : a.assignedTo === user?.uid && a.status === 'assigned'
+  // Acknowledge only allowed if alert is already assigned
+  const canAcknowledge = a.status === 'assigned' && (
+    isAdmin
+      ? true
+      : a.assignedTo === user?.uid
+  )
 
   return (
     <div className="card p-4" style={{ borderLeft: `4px solid ${SEV_COLOR[a.severity] ?? '#94a3b8'}` }}>
