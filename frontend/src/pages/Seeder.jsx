@@ -48,6 +48,8 @@ export default function Seeder() {
   const [loading,     setLoading]     = useState(false)
   const [fixDone,     setFixDone]     = useState(false)
   const [fixLoading,  setFixLoading]  = useState(false)
+  const [coordDone,   setCoordDone]   = useState(false)
+  const [coordLoading,setCoordLoading]= useState(false)
 
   const seed = async () => {
     setLoading(true)
@@ -94,8 +96,31 @@ export default function Seeder() {
     }
   }
 
-  // Fix existing alerts that have blank/missing zoneName
-  const fixAlerts = async () => {
+  // Force update ALL alerts coordinates + zoneName regardless
+  const fixCoords = async () => {
+    setCoordLoading(true)
+    setStatus('Updating all alert coordinates...')
+    try {
+      const snap = await get(ref(db, 'alerts'))
+      if (!snap.exists()) { setStatus('No alerts found.'); setCoordLoading(false); return }
+      const entries = Object.entries(snap.val())
+      const updates = {}
+      entries.forEach(([id]) => {
+        const pos = randomNear()
+        updates[`alerts/${id}/latitude`]  = pos.lat
+        updates[`alerts/${id}/longitude`] = pos.lng
+        updates[`alerts/${id}/zoneName`]  = ZONE_NAME
+      })
+      await update(ref(db), updates)
+      setStatus(`✅ Updated coordinates of ${entries.length} alerts near 13.44222, 121.22223.`)
+      setCoordDone(true)
+    } catch (err) {
+      setStatus(`❌ Error: ${err.message}`)
+    } finally {
+      setCoordLoading(false)
+    }
+  }
+
     setFixLoading(true)
     setStatus('Fixing existing alerts...')
     try {
@@ -147,6 +172,14 @@ export default function Seeder() {
           cursor: fixDone || fixLoading ? 'not-allowed' : 'pointer', fontWeight: 600,
         }}>
           {fixDone ? '✅ Fixed' : fixLoading ? 'Fixing...' : '🔧 Fix Existing Alerts (Add Zone Name)'}
+        </button>
+
+        <button onClick={fixCoords} disabled={coordLoading || coordDone} style={{
+          background: coordDone ? '#16a34a' : '#dc2626', color: '#fff',
+          border: 'none', padding: '10px 24px', borderRadius: 8,
+          cursor: coordDone || coordLoading ? 'not-allowed' : 'pointer', fontWeight: 600,
+        }}>
+          {coordDone ? '✅ Done' : coordLoading ? 'Updating...' : '📍 Force Update ALL Alert Coordinates'}
         </button>
       </div>
 
