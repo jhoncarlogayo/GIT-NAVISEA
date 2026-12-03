@@ -6,6 +6,19 @@ const ZONE_NAME = 'Harka Piloto Fish Sanctuary'
 const LAT = 13.4410
 const LNG = 121.2240
 
+// Convert meters to degrees (approx)
+const mToDeg = m => m / 111320
+
+// Random point within radius meters of center
+function randomNear(lat, lng, maxMeters) {
+  const r = maxMeters * Math.sqrt(Math.random())
+  const theta = Math.random() * 2 * Math.PI
+  return {
+    lat: lat + mToDeg(r * Math.sin(theta)),
+    lng: lng + mToDeg(r * Math.cos(theta)),
+  }
+}
+
 const TIMESTAMPS = [
   new Date('2024-11-03T06:14:00').getTime(),
   new Date('2024-11-04T07:05:00').getTime(),
@@ -58,13 +71,14 @@ export default function Seeder() {
       setStatus('Adding 7 warning alerts...')
       for (let i = 0; i < 7; i++) {
         const alertRef = push(ref(db, 'alerts'))
+        const pos = randomNear(LAT, LNG, 480) // within 480m — inside or near warning zone
         await set(alertRef, {
           vesselName:   'V/Andrea',
           alertType:    ALERT_TYPES[i],
           severity:     'warning',
           zoneName:     ZONE_NAME,
-          latitude:     LAT + (Math.random() * 0.04 - 0.02),
-          longitude:    LNG + (Math.random() * 0.04 - 0.02),
+          latitude:     pos.lat,
+          longitude:    pos.lng,
           message:      MESSAGES[i],
           acknowledged: false,
           status:       'active',
@@ -91,7 +105,12 @@ export default function Seeder() {
       if (!snap.exists()) { setStatus('No alerts found.'); setFixLoading(false); return }
       const updates = {}
       Object.entries(snap.val()).forEach(([id, a]) => {
-        if (!a.zoneName) updates[`alerts/${id}/zoneName`] = ZONE_NAME
+        if (!a.zoneName) {
+          const pos = randomNear(LAT, LNG, 480)
+          updates[`alerts/${id}/zoneName`]  = ZONE_NAME
+          updates[`alerts/${id}/latitude`]  = pos.lat
+          updates[`alerts/${id}/longitude`] = pos.lng
+        }
       })
       if (Object.keys(updates).length === 0) {
         setStatus('✅ All alerts already have a zone name.')
