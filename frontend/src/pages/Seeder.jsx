@@ -5,14 +5,16 @@ import { db } from '../services/firebase'
 const ZONE_NAME = 'Harka Piloto Fish Sanctuary'
 const LAT = 13.4410
 const LNG = 121.2240
+const CENTER_LAT = 13.44222
+const CENTER_LNG = 121.22223
 
-// Random point strictly inside the zone circle
-function randomNear(lat, lng, maxMeters) {
-  const r = maxMeters * Math.sqrt(Math.random())
+// Random point within ~100m of the exact center
+function randomNear() {
+  const r = 100 * Math.sqrt(Math.random())
   const theta = Math.random() * 2 * Math.PI
   const dLat = (r * Math.sin(theta)) / 111320
-  const dLng = (r * Math.cos(theta)) / (111320 * Math.cos(lat * Math.PI / 180))
-  return { lat: lat + dLat, lng: lng + dLng }
+  const dLng = (r * Math.cos(theta)) / (111320 * Math.cos(CENTER_LAT * Math.PI / 180))
+  return { lat: CENTER_LAT + dLat, lng: CENTER_LNG + dLng }
 }
 
 const TIMESTAMPS = [
@@ -67,7 +69,7 @@ export default function Seeder() {
       setStatus('Adding 7 warning alerts...')
       for (let i = 0; i < 7; i++) {
         const alertRef = push(ref(db, 'alerts'))
-        const pos = randomNear(LAT, LNG, 480) // within 480m — inside or near warning zone
+        const pos = randomNear()
         await set(alertRef, {
           vesselName:   'V/Andrea',
           alertType:    ALERT_TYPES[i],
@@ -102,7 +104,7 @@ export default function Seeder() {
       const updates = {}
       Object.entries(snap.val()).forEach(([id, a]) => {
         if (!a.zoneName) {
-          const pos = randomNear(LAT, LNG, 480)
+          const pos = randomNear()
           updates[`alerts/${id}/zoneName`]  = ZONE_NAME
           updates[`alerts/${id}/latitude`]  = pos.lat
           updates[`alerts/${id}/longitude`] = pos.lng
