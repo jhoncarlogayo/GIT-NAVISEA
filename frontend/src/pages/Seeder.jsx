@@ -36,51 +36,47 @@ const TIMESTAMPS = [
   new Date('2024-11-26T13:15:00').getTime(),
 ]
 
-// 22 critical, 5 warning
+// 7 warning first (Nov 3-9), then 20 critical (Nov 10-26)
 const SEVERITIES = [
-  'critical','critical','warning','critical','critical',
-  'critical','warning','critical','critical','critical',
-  'critical','warning','critical','critical','critical',
-  'critical','critical','warning','critical','critical',
-  'critical','warning','critical','critical','critical',
-  'critical','critical',
+  'warning','warning','warning','warning','warning','warning','warning',
+  'critical','critical','critical','critical','critical','critical','critical',
+  'critical','critical','critical','critical','critical','critical','critical',
+  'critical','critical','critical','critical','critical','critical',
 ]
 
 const ALERT_TYPES = [
-  'zone_violation','border_breach','speed_violation','zone_violation','border_breach',
-  'zone_violation','zone_violation','border_breach','zone_violation','border_breach',
-  'zone_violation','speed_violation','border_breach','zone_violation','border_breach',
-  'zone_violation','border_breach','zone_violation','border_breach','zone_violation',
-  'border_breach','speed_violation','zone_violation','border_breach','zone_violation',
-  'border_breach','zone_violation',
+  'speed_violation','zone_violation','zone_violation','speed_violation','zone_violation','zone_violation','speed_violation',
+  'border_breach','zone_violation','border_breach','zone_violation','border_breach','zone_violation','border_breach',
+  'zone_violation','border_breach','zone_violation','border_breach','zone_violation','border_breach','zone_violation',
+  'border_breach','zone_violation','border_breach','zone_violation','border_breach','zone_violation',
 ]
 
 const MESSAGES = [
-  'Vessel entered restricted zone boundary.',
-  'Vessel breached maritime border — immediate response required.',
+  'Vessel approaching restricted zone perimeter.',
+  'Vessel detected near restricted zone boundary.',
+  'Vessel loitering near restricted zone edge.',
   'Vessel exceeded speed limit near restricted area.',
+  'Vessel approaching exclusion zone — caution advised.',
+  'Vessel speed violation near protected marine area.',
+  'Vessel detected near maritime boundary — monitoring.',
+  'Vessel breached maritime border — immediate response required.',
   'Vessel detected inside exclusion zone.',
   'Critical border breach detected — coast guard notified.',
   'Vessel inside danger zone — no entry violation.',
-  'Vessel approaching restricted zone perimeter.',
   'Border breach confirmed — vessel unresponsive.',
   'Vessel re-entered restricted zone after warning.',
   'Vessel detected crossing maritime boundary.',
   'Vessel inside restricted fishing zone.',
-  'Vessel speed violation near protected marine area.',
   'Border breach — vessel ignored radio contact.',
   'Vessel entered exclusion zone without clearance.',
   'Critical breach — vessel heading deeper into restricted area.',
   'Vessel detected inside danger zone at night.',
   'Border breach — vessel changed course after detection.',
-  'Vessel loitering near restricted zone edge.',
   'Vessel breached border for the second time today.',
   'Vessel inside restricted zone — SMS alert sent.',
   'Critical border breach — buzzer triggered on vessel.',
-  'Vessel speed exceeded limit near marine sanctuary.',
   'Vessel entered restricted zone from southern approach.',
   'Border breach — vessel unidentified, no MMSI response.',
-  'Vessel detected inside exclusion zone at low speed.',
   'Critical breach — vessel anchored inside restricted zone.',
   'Vessel re-entered restricted zone after patrol warning.',
 ]
@@ -92,7 +88,7 @@ export default function Seeder() {
 
   const seed = async () => {
     setLoading(true)
-    setStatus('Seeding 27 alerts...')
+      setStatus('Seeding 27 alerts (7 warning → 20 critical)...')
     try {
       for (let i = 0; i < 27; i++) {
         const alertRef = push(ref(db, 'alerts'))
@@ -109,7 +105,7 @@ export default function Seeder() {
         })
         setStatus(`Added alert ${i + 1}/27...`)
       }
-      setStatus('✅ Done! 27 alerts seeded (22 critical, 5 warning) — Nov 3 to Nov 26.')
+      setStatus('✅ Done! 27 alerts seeded (20 critical, 7 warning) — Nov 3 to Nov 26.')
       setDone(true)
     } catch (err) {
       setStatus(`❌ Error: ${err.message}`)
@@ -123,8 +119,8 @@ export default function Seeder() {
       <h2 style={{ marginBottom: 8, color: '#1e293b' }}>🌱 Data Seeder</h2>
       <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: 20 }}>
         Adds <strong>27 alerts</strong> for <strong>V/Andrea</strong> —{' '}
-        <strong style={{ color: '#dc2626' }}>22 critical</strong> +{' '}
-        <strong style={{ color: '#d97706' }}>5 warning</strong> from Nov 3–26, 2024.
+        <strong style={{ color: '#dc2626' }}>20 critical</strong> +{' '}
+        <strong style={{ color: '#d97706' }}>7 warning</strong> from Nov 3–26, 2024.
       </p>
       <button
         onClick={seed}
