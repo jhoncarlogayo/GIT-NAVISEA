@@ -6,17 +6,13 @@ const ZONE_NAME = 'Harka Piloto Fish Sanctuary'
 const LAT = 13.4410
 const LNG = 121.2240
 
-// Convert meters to degrees (approx)
-const mToDeg = m => m / 111320
-
-// Random point within radius meters of center
+// Random point strictly inside the zone circle
 function randomNear(lat, lng, maxMeters) {
   const r = maxMeters * Math.sqrt(Math.random())
   const theta = Math.random() * 2 * Math.PI
-  return {
-    lat: lat + mToDeg(r * Math.sin(theta)),
-    lng: lng + mToDeg(r * Math.cos(theta)),
-  }
+  const dLat = (r * Math.sin(theta)) / 111320
+  const dLng = (r * Math.cos(theta)) / (111320 * Math.cos(lat * Math.PI / 180))
+  return { lat: lat + dLat, lng: lng + dLng }
 }
 
 const TIMESTAMPS = [
